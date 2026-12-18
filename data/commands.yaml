@@ -1,0 +1,348 @@
+# Catalogue de base de l'aide-mémoire.
+# Modifié ici, il est intégré à l'application au prochain `npm run build`.
+# Vos ajouts faits dans l'interface sont enregistrés dans le navigateur et
+# peuvent être exportés dans ce même format (YAML ou JSON) puis collés ici.
+#
+# Champs :
+#   id          identifiant stable (facultatif : déduit de domaine + titre)
+#   domain      domaine affiché (carte, filtre)
+#   title       intention en une ligne
+#   command     commande ; variables : {nom} ou {nom:valeur par défaut}
+#               (${VAR} reste une variable shell, non remplacée)
+#   description ce que fait la commande (niveau 1)
+#   usage       comment lire ou utiliser le résultat (niveau 1, facultatif)
+#   warning     précaution à afficher (facultatif)
+#   aliases     synonymes pour la recherche par intention
+#   tags        étiquettes libres
+#   favorite    true : affichée sur l'accueil Favoris
+#   risk        read (lecture) | change (modifie) | danger (destructif, copie confirmée)
+#   sudo        true si des droits administrateur sont nécessaires
+#   details     contenu du niveau 2 (structure libre, définie plus tard)
+version: 1
+commands:
+  # ── Linux ──────────────────────────────────────────────
+  - id: linux.lister
+    domain: Linux
+    title: Lister avec tailles
+    command: 'ls -lah'
+    description: Liste le dossier courant, fichiers cachés compris, tailles lisibles.
+    aliases: [fichiers, dossier, liste, caché, droits, permissions]
+    favorite: true
+    risk: read
+  - id: linux.chercher-texte
+    domain: Linux
+    title: Chercher du texte dans les fichiers
+    command: 'grep -rn "{txt}" {dossier:.}'
+    description: Recherche récursive avec numéros de ligne.
+    usage: Ajouter -i pour ignorer la casse.
+    aliases: [rechercher, texte, contenu, motif]
+    favorite: true
+    risk: read
+  - id: linux.trouver-fichier
+    domain: Linux
+    title: Trouver un fichier par nom
+    command: 'find {dossier:.} -name "{motif:*.log}"'
+    description: Parcourt l'arborescence à la recherche d'un nom de fichier.
+    aliases: [rechercher, fichier, nom, localiser]
+    favorite: true
+    risk: read
+  - id: linux.suivre-fichier
+    domain: Linux
+    title: Suivre un fichier en direct
+    command: 'tail -f {fichier}'
+    description: Affiche les nouvelles lignes au fil de l'eau.
+    usage: Ctrl+C pour arrêter.
+    aliases: [log, logs, journal, temps réel]
+    favorite: true
+    risk: read
+  - id: linux.plus-gros-fichiers
+    domain: Linux
+    title: Plus gros fichiers
+    command: 'du -ah {dossier:.} | sort -rh | head -{n:20}'
+    description: Classe fichiers et dossiers par taille décroissante.
+    aliases: [espace disque, taille, lourd, plein, stockage]
+    risk: read
+  - id: linux.creer-archive
+    domain: Linux
+    title: Créer une archive
+    command: 'tar -czf {archive}.tar.gz {dossier}'
+    description: Compresse un dossier en .tar.gz.
+    warning: Écrase l'archive si elle existe déjà.
+    aliases: [compresser, tar, gzip, sauvegarde, zip]
+    risk: change
+  - id: linux.extraire-archive
+    domain: Linux
+    title: Extraire une archive
+    command: 'tar -xzf {archive}.tar.gz'
+    description: Décompresse une archive .tar.gz dans le dossier courant.
+    warning: Les fichiers existants de même nom sont remplacés.
+    aliases: [décompresser, tar, gzip, unzip]
+    risk: change
+  - id: linux.changer-droits
+    domain: Linux
+    title: Changer les droits
+    command: 'chmod {mode:755} {fichier}'
+    description: Modifie les permissions d'un fichier ou dossier.
+    aliases: [droits, permissions, chmod, exécutable]
+    risk: change
+
+  # ── Admin Linux ────────────────────────────────────────
+  - id: admin.etat-service
+    domain: Admin Linux
+    title: État d'un service
+    command: 'systemctl status {service}'
+    description: État systemd d'un service et ses dernières lignes de journal.
+    aliases: [service, systemd, daemon, tourne, panne]
+    favorite: true
+    risk: read
+  - id: admin.redemarrer-service
+    domain: Admin Linux
+    title: Redémarrer un service
+    command: 'sudo systemctl restart {service}'
+    description: Arrête puis relance un service systemd.
+    warning: Interrompt le service pendant le redémarrage.
+    aliases: [service, systemd, relancer, restart]
+    favorite: true
+    risk: change
+    sudo: true
+  - id: admin.logs-service
+    domain: Admin Linux
+    title: Suivre les logs d'un service
+    command: 'journalctl -u {service} -f'
+    description: Affiche le journal d'un service en continu.
+    usage: Ctrl+C pour arrêter. La lecture complète peut demander des droits.
+    aliases: [journal, log, logs, service, erreur, systemd]
+    favorite: true
+    risk: read
+  - id: admin.espace-disque
+    domain: Admin Linux
+    title: Espace disque par partition
+    command: 'df -h'
+    description: Utilisation des systèmes de fichiers montés.
+    usage: Lire Avail (disponible) et Use% (occupation).
+    aliases: [espace disque, place, plein, stockage, partition]
+    favorite: true
+    risk: read
+  - id: admin.memoire
+    domain: Admin Linux
+    title: Mémoire
+    command: 'free -h'
+    description: Mémoire vive et swap utilisés.
+    usage: La colonne available estime la mémoire réellement utilisable.
+    aliases: [ram, mémoire, swap, lent]
+    risk: read
+  - id: admin.processus
+    domain: Admin Linux
+    title: Processus en direct
+    command: 'htop'
+    description: Moniteur interactif des processus (q pour quitter).
+    usage: Si htop est absent, utiliser top.
+    aliases: [processus, cpu, charge, lent, top]
+    risk: read
+  - id: admin.erreurs-demarrage
+    domain: Admin Linux
+    title: Erreurs depuis le démarrage
+    command: 'sudo journalctl -p err -b'
+    description: Messages de priorité erreur ou plus grave depuis le dernier démarrage.
+    aliases: [journal, erreur, boot, panne, log]
+    risk: read
+    sudo: true
+  - id: admin.mise-a-jour
+    domain: Admin Linux
+    title: Mettre à jour (Debian, Mint)
+    command: 'sudo apt update && sudo apt upgrade'
+    description: Rafraîchit la liste des paquets puis installe les mises à jour.
+    warning: Modifie le système ; relire la liste avant de confirmer.
+    aliases: [apt, paquets, upgrade, mise à jour]
+    risk: change
+    sudo: true
+
+  # ── Réseau ─────────────────────────────────────────────
+  - id: reseau.adresses-ip
+    domain: Réseau
+    title: Adresses IP (vue courte)
+    command: 'ip -br a'
+    description: Interfaces, état et adresses en une ligne chacune.
+    aliases: [ip, adresse, interface, carte réseau]
+    favorite: true
+    risk: read
+  - id: reseau.port-ecoute
+    domain: Réseau
+    title: Qui écoute sur un port
+    command: 'ss -tulpn | grep :{port:8080}'
+    description: Sockets TCP/UDP en écoute sur ce port et processus associé.
+    usage: Le nom du processus n'apparaît qu'avec les droits suffisants (sudo).
+    aliases: [port, écoute, socket, occupé, utilisé]
+    favorite: true
+    risk: read
+  - id: reseau.ping
+    domain: Réseau
+    title: Tester la joignabilité
+    command: 'ping -c4 {hote:1.1.1.1}'
+    description: Envoie 4 paquets ICMP et mesure le temps de réponse.
+    usage: Certains hôtes bloquent ICMP sans être injoignables.
+    aliases: [ping, joignable, connexion, latence, internet]
+    favorite: true
+    risk: read
+  - id: reseau.entetes-http
+    domain: Réseau
+    title: En-têtes HTTP
+    command: 'curl -I {url}'
+    description: Affiche uniquement les en-têtes de réponse HTTP.
+    aliases: [http, web, url, headers, statut]
+    favorite: true
+    risk: read
+  - id: reseau.dns
+    domain: Réseau
+    title: Résolution DNS
+    command: 'dig {domaine} +short'
+    description: Adresse(s) correspondant à un nom de domaine.
+    aliases: [dns, nom, résolution, domaine]
+    risk: read
+  - id: reseau.liberer-port
+    domain: Réseau
+    title: Libérer un port occupé
+    command: 'sudo fuser -k {port}/tcp'
+    description: Tue les processus qui utilisent ce port TCP.
+    warning: Termine brutalement tous les processus concernés, y compris des services.
+    aliases: [port, occupé, tuer, kill]
+    risk: danger
+    sudo: true
+  - id: reseau.routes
+    domain: Réseau
+    title: Table de routage
+    command: 'ip route'
+    description: Routes IPv4 ; la ligne default indique la passerelle.
+    aliases: [route, passerelle, gateway]
+    risk: read
+  - id: reseau.traceroute
+    domain: Réseau
+    title: Chemin réseau
+    command: 'traceroute {hote}'
+    description: Liste les routeurs traversés jusqu'à l'hôte.
+    aliases: [chemin, saut, route, latence]
+    risk: read
+
+  # ── Docker ─────────────────────────────────────────────
+  - id: docker.conteneurs
+    domain: Docker
+    title: Liste des conteneurs
+    command: 'docker ps -a'
+    description: Tous les conteneurs, arrêtés compris.
+    aliases: [conteneur, container, liste, état]
+    favorite: true
+    risk: read
+  - id: docker.logs
+    domain: Docker
+    title: Suivre les logs d'un conteneur
+    command: 'docker logs -f --tail {lignes:100} {conteneur}'
+    description: Dernières lignes puis suivi en continu.
+    usage: Ctrl+C pour arrêter.
+    aliases: [conteneur, container, log, logs, journal, erreur]
+    favorite: true
+    risk: read
+  - id: docker.exec
+    domain: Docker
+    title: Entrer dans un conteneur
+    command: 'docker exec -it {conteneur} sh'
+    description: Ouvre un shell interactif dans un conteneur en cours.
+    usage: Remplacer sh par bash si disponible.
+    aliases: [conteneur, container, shell, console, entrer]
+    favorite: true
+    risk: change
+  - id: docker.compose-up
+    domain: Docker
+    title: Démarrer la stack
+    command: 'docker compose up -d'
+    description: Crée et démarre les services du compose.yaml en arrière-plan.
+    aliases: [compose, stack, démarrer, lancer, conteneur]
+    favorite: true
+    risk: change
+  - id: docker.compose-down
+    domain: Docker
+    title: Arrêter la stack
+    command: 'docker compose down'
+    description: Arrête et supprime les conteneurs et réseaux de la stack.
+    usage: Les volumes nommés sont conservés (sauf avec -v).
+    aliases: [compose, stack, arrêter, stop, conteneur]
+    risk: change
+  - id: docker.compose-update
+    domain: Docker
+    title: Mettre à jour la stack
+    command: 'docker compose pull && docker compose up -d'
+    description: Télécharge les nouvelles images puis recrée les services modifiés.
+    aliases: [compose, stack, mise à jour, pull, conteneur]
+    risk: change
+  - id: docker.prune
+    domain: Docker
+    title: Nettoyer les ressources inutiles
+    command: 'docker system prune'
+    description: Supprime conteneurs arrêtés, réseaux inutilisés, images orphelines et cache.
+    warning: Suppression définitive ; vérifier avant avec docker system df.
+    aliases: [nettoyer, espace disque, prune, supprimer, conteneur]
+    risk: danger
+  - id: docker.stats
+    domain: Docker
+    title: Consommation des conteneurs
+    command: 'docker stats --no-stream'
+    description: CPU, mémoire et E/S de chaque conteneur, instantané.
+    aliases: [conteneur, container, cpu, mémoire, ressources]
+    risk: read
+
+  # ── Node.js ────────────────────────────────────────────
+  - id: node.npm-ci
+    domain: Node.js
+    title: Installation propre (lockfile)
+    command: 'npm ci'
+    description: Réinstalle exactement les versions du package-lock.json.
+    warning: Supprime node_modules et exécute les scripts d'installation des paquets.
+    aliases: [npm, installer, dépendances, lockfile]
+    favorite: true
+    risk: change
+  - id: node.npm-run
+    domain: Node.js
+    title: Lancer un script
+    command: 'npm run {script:dev}'
+    description: Exécute un script du package.json.
+    usage: npm run seul liste les scripts disponibles.
+    aliases: [npm, script, lancer, dev, build, test]
+    favorite: true
+    risk: change
+  - id: node.npm-ls
+    domain: Node.js
+    title: Paquets installés
+    command: 'npm ls --depth=0'
+    description: Dépendances directes installées dans le projet.
+    aliases: [npm, dépendances, paquets, modules]
+    favorite: true
+    risk: read
+  - id: node.versions
+    domain: Node.js
+    title: Versions
+    command: 'node -v && npm -v'
+    description: Versions de Node.js et npm trouvées dans le PATH.
+    aliases: [node, npm, version, environnement]
+    favorite: true
+    risk: read
+  - id: node.npm-outdated
+    domain: Node.js
+    title: Paquets obsolètes
+    command: 'npm outdated'
+    description: Compare les versions installées aux dernières publiées (accès registre).
+    aliases: [npm, mise à jour, versions, dépendances]
+    risk: read
+  - id: node.npm-audit
+    domain: Node.js
+    title: Vulnérabilités
+    command: 'npm audit'
+    description: Rapport des vulnérabilités connues des dépendances (accès registre).
+    aliases: [npm, sécurité, vulnérabilité, cve]
+    risk: read
+  - id: node.npx
+    domain: Node.js
+    title: Exécuter un outil sans l'installer
+    command: 'npx {outil}'
+    description: Télécharge si besoin puis exécute un paquet npm.
+    warning: Exécute du code téléchargé ; vérifier le nom exact du paquet.
+    aliases: [npx, npm, outil, exécuter]
+    risk: change
